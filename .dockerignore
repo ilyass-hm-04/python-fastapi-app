@@ -1,0 +1,10 @@
+.git
+.github
+.terraform
+terraform
+k8s
+tests
+kubeconfig-ci.yaml
+*.tfstate*
+__pycache__
+.venv
