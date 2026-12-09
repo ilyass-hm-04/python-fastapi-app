@@ -69,9 +69,11 @@ jobs:
         run: |
           mkdir -p ~/.kube
           printf '%s\n' "$KUBECONFIG_CONTENT" > ~/.kube/config
+          # Nettoyage : lignes collées avant "apiVersion:" (invite du terminal) et chemin de CA local
+          # au terminal web OpenShift (fichier absent sur le robot -> CA système, certificat public)
+          sed -i -n '/^apiVersion:/,$p' ~/.kube/config
+          sed -i '/^ *certificate-authority: /d' ~/.kube/config
           chmod 600 ~/.kube/config
-          # Structure seulement (clés YAML, sans aucune valeur) pour diagnostiquer un secret mal collé
-          echo "lignes: $(wc -l < ~/.kube/config)"; sed -E 's/:.*$/:/' ~/.kube/config | head -40
 
       - name: Initialiser Terraform
         run: terraform init -input=false
