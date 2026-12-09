@@ -64,10 +64,14 @@ jobs:
 
       # Le kubeconfig doit exister AVANT init : le backend kubernetes s'y connecte
       - name: Configurer le kubeconfig
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG_CONTENT }}
         run: |
           mkdir -p ~/.kube
-          echo "${{ secrets.KUBECONFIG_CONTENT }}" > ~/.kube/config
+          printf '%s\n' "$KUBECONFIG_CONTENT" > ~/.kube/config
           chmod 600 ~/.kube/config
+          # Structure seulement (clés YAML, sans aucune valeur) pour diagnostiquer un secret mal collé
+          echo "lignes: $(wc -l < ~/.kube/config)"; sed -E 's/:.*$/:/' ~/.kube/config | head -40
 
       - name: Initialiser Terraform
         run: terraform init -input=false
