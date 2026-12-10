@@ -48,6 +48,7 @@ jobs:
     environment: production
     env:
       TF_VAR_namespace_name: ${{ vars.OPENSHIFT_NAMESPACE }} # variable Terraform namespace_name
+      KUBE_NAMESPACE: ${{ vars.OPENSHIFT_NAMESPACE }}        # namespace du Secret de state (backend)
     defaults:
       run:
         working-directory: ./terraform
@@ -73,9 +74,6 @@ jobs:
           # au terminal web OpenShift (fichier absent sur le robot -> CA système, certificat public)
           sed -i -n '/^apiVersion:/,$p' ~/.kube/config
           sed -i '/^ *certificate-authority: /d' ~/.kube/config
-          # Adresse interne du terminal web (172.30.0.1) -> API publique du cluster Sandbox
-          sed -i -E 's#server: https://172\.30\.[0-9.]+(:443)?#server: https://api.rm1.0a51.p1.openshiftapps.com:6443#' ~/.kube/config
-          grep -E '^ *server:' ~/.kube/config
           chmod 600 ~/.kube/config
 
       - name: Initialiser Terraform
